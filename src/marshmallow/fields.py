@@ -1718,10 +1718,6 @@ class Mapping(Field[_MappingT], metaclass=abc.ABCMeta):
                     result[keys[k]] = v
         else:
             for key, val in value.items():
-                # Skip value deserialization if key already failed validation,
-                # as the entry cannot be valid with an invalid key
-                if key not in keys and self.key_field is not None:
-                    continue
                 try:
                     deser_val = self.value_field.deserialize(val, **kwargs)
                 except ValidationError as error:
