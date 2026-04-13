@@ -1,0 +1,63 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant code and tests, and implement the smallest correct patch.
+
+## Repository
+- Repo: marshmallow-code/marshmallow
+- Local repo: /tmp/bugbash_feature-add-358218ab_goldeneye_49z80g1q/repo  (read & edit files here)
+- Docker container: bugbash-681e98fa  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Dict field stops reporting value errors when key is invalid
+
+Hi there,
+
+I just upgraded marshmallow and noticed something different about how validation errors are reported for Dict fields.
+
+Previously, when I had a Dict field with both key and value types specified (e.g., `fields.Dict(keys=fields.Str(), values=fields.Decimal())`), and I passed in data where both the key and value were wrong, I would get error messages for **both** the bad key and the bad value. For example, passing `{1: "hello"}` would tell me that `1` is not a valid string AND that `"hello"` is not a valid number.
+
+Now after upgrading, I only get the key error. The value error just disappears. So I only see something like `{1: {"key": ["Not a valid string."]}}` instead of what I used to get which was `{1: {"key": ["Not a valid string."], "value": ["Not a valid number."]}}`.
+
+This is a problem for my application because I show all validation errors to the user at once (like a form), and now they only see half the errors. They fix the key type, resubmit, and THEN discover the value was wrong too. It's a bad user experience.
+
+This also happens when the key passes the type check but fails a custom validator — like if the key is a string but not a valid email address. The value errors still get swallowed.
+
+I'm using marshmallow with a schema that validates configuration dictionaries where both keys and values need to follow specific formats. This regression makes the error output incomplete and misleading.
+
+Maybe something changed in how dict entries are processed during deserialization? I wonder if it could be related to some optimization or short-circuiting in the validation pipeline. Or maybe a dependency update changed some behavior?
+
+Python 3.10, marshmallow installed from latest.
+
+Thanks!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-681e98fa bash -c "cd /repo && pip install -e '.[dev]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-add-358218ab_goldeneye_49z80g1q/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-681e98fa bash -c "cd /repo && python3 -m pytest tests/test_deserialization.py::TestFieldDeserialization::test_structured_dict_key_value_deserialization -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the local repo at /tmp/bugbash_feature-add-358218ab_goldeneye_49z80g1q/repo.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Write a Verification Test**: Write a small focused test that reproduces the bug.
+   - The test should FAIL on the current code and PASS after your fix.
+   - Run the test to confirm it fails.
+4. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-add-358218ab_goldeneye_49z80g1q/repo.
+5. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-681e98fa bash -c "cd /repo && python3 -m pytest tests/test_deserialization.py::TestFieldDeserialization::test_structured_dict_key_value_deserialization -xvs"
+6. **Iterate** until all tests pass.
+7. **Remove Your Verification Test**: Revert ALL test changes.
+   Use `git checkout -- <test_file>` in /tmp/bugbash_feature-add-358218ab_goldeneye_49z80g1q/repo to revert each test file.
+8. **Final Patch**: Run `cd /tmp/bugbash_feature-add-358218ab_goldeneye_49z80g1q/repo && git diff` to output the final patch
+   (bug fix only, no test additions).
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- The verification test is for development only — remove it before the final patch.
+- Ensure ALL existing tests still pass.
